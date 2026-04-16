@@ -1,0 +1,36 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.patternparser'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.apache.pdfbox:pdfbox:2.0.31'
+}
+
+application {
+    mainClass = 'com.patternparser.Main'
+}
+
+// Fat jar so the app can be run with: java -jar pdf-pattern-parser.jar <file>
+jar {
+    archiveFileName = 'pdf-pattern-parser.jar'
+    manifest {
+        attributes 'Main-Class': 'com.patternparser.Main'
+    }
+    from {
+        configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
