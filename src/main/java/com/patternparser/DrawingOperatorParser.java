@@ -122,14 +122,23 @@ public class DrawingOperatorParser extends PdfParser {
             }
 
             case "re": {
-                // Append rectangle — stored as pending until a paint op arrives
+                // Append rectangle — stored as pending until a paint op arrives.
+                // All four corners go through the CTM (it may scale/rotate);
+                // we store the axis-aligned bounding box of the result.
                 if (params.size() >= 4) {
                     float x = params.getFloat(0);
                     float y = params.getFloat(1);
                     float w = params.getFloat(2);
                     float h = params.getFloat(3);
-                    float[] pt = transform(x, y);
-                    pendingRects.add(new float[]{pt[0], pt[1], w, h});
+                    float[] p00 = transform(x, y);
+                    float[] p10 = transform(x + w, y);
+                    float[] p01 = transform(x, y + h);
+                    float[] p11 = transform(x + w, y + h);
+                    float minX = Math.min(Math.min(p00[0], p10[0]), Math.min(p01[0], p11[0]));
+                    float maxX = Math.max(Math.max(p00[0], p10[0]), Math.max(p01[0], p11[0]));
+                    float minY = Math.min(Math.min(p00[1], p10[1]), Math.min(p01[1], p11[1]));
+                    float maxY = Math.max(Math.max(p00[1], p10[1]), Math.max(p01[1], p11[1]));
+                    pendingRects.add(new float[]{minX, minY, maxX - minX, maxY - minY});
                 }
                 break;
             }
